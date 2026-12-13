@@ -8,6 +8,21 @@ import argparse, csv, datetime as dt, json, statistics
 from collections import Counter, defaultdict
 
 KO = {"run": "러닝", "swim": "수영", "hike": "등산", "ride": "사이클", "walk": "걷기", "strength": "웨이트", "other": "기타"}
+# sports outside the six main groups keep their own name (Apple Health names translated; user-given names kept)
+OTHER_KO = {"Yoga": "요가", "Pilates": "필라테스", "Tennis": "테니스", "Badminton": "배드민턴", "Soccer": "축구", "Basketball": "농구",
+            "Golf": "골프", "Climbing": "클라이밍", "Dance": "댄스", "Rowing": "로잉", "Elliptical": "일립티컬",
+            "HighIntensityIntervalTraining": "HIIT", "Boxing": "복싱", "TableTennis": "탁구", "Skiing": "스키", "Snowboarding": "스노보드"}
+
+
+def group_of(r):
+    return r["sport"] if r["sport"] != "other" else "other:" + r["sport_raw"]
+
+
+def name_of(g):
+    if not g.startswith("other:"):
+        return KO[g]
+    raw = g.split(":", 1)[1]
+    return OTHER_KO.get(raw, "기타" if raw.startswith("samsung_") or raw == "unknown" else raw)
 
 # distance metaphor ladder from Seoul, km (rough travel distance; copy always says "정도")
 LADDER = [(52, "인천공항"), (160, "대전"), (300, "대구"), (400, "부산"), (696, "제주"), (1160, "도쿄"), (2000, "홍콩"),
@@ -116,7 +131,7 @@ def main():
 
     by = defaultdict(list)
     for r in rows:
-        by[r["sport"]].append(r)
+        by[group_of(r)].append(r)
     top = sorted(by.items(), key=lambda kv: -sum(r["elapsed_s"] for r in kv[1]))
     # Top 3 only lists sports done at least 3 times; if none qualifies, the single biggest sport is still shown
     qualified = [kv for kv in top if len(kv[1]) >= 3] or top[:1]
@@ -125,7 +140,7 @@ def main():
         h = sum(r["elapsed_s"] for r in rs) / 3600
         d = sum(r["distance_m"] for r in rs) / 1000
         third = f"{d:,.1f}km" if d >= 1 else f"평균 {round(sum(r['elapsed_s'] for r in rs) / len(rs) / 60)}분"
-        top3.append(dict(sport=s, name=KO[s], hours=round(h, 1), sessions=len(rs), km=round(d, 1),
+        top3.append(dict(sport=s, name=name_of(s), hours=round(h, 1), sessions=len(rs), km=round(d, 1),
                          metrics=[f"{round(h)}시간", f"{len(rs)}회", third]))
 
     # ---- extra story candidates: only ones that actually hold for this person ----
@@ -144,7 +159,7 @@ def main():
                           note=f"{s.month}월 {s.day}일 → {e.month}월 {e.day}일", data=dict(days=n)))
     lr = max(rows, key=lambda r: r["elapsed_s"])
     if lr["elapsed_s"] >= 2 * 3600:
-        place = f"{KO[lr['sport']]} {lr['distance_m'] / 1000:.1f}km" if lr["distance_m"] else KO[lr["sport"]]
+        place = f"{name_of(group_of(lr))} {lr['distance_m'] / 1000:.1f}km" if lr["distance_m"] else name_of(group_of(lr))
         cands.append(dict(id="longest", screen="stamp", big=hm(lr["elapsed_s"]), label=place,
                           note=f"{lr['start'].month}월 {lr['start'].day}일", data=dict(sport=lr["sport"], sec=lr["elapsed_s"])))
     elev = sum(r["elev_m"] for r in rows)
@@ -182,8 +197,8 @@ def main():
     period_start = days[0]
     for s, rs in by.items():
         f0 = min(r["start"] for r in rs).date()
-        if s != "other" and (f0 - period_start).days >= 60 and len(rs) >= 3:
-            cands.append(dict(id="new_sport", screen="stamp", big="NEW", label=KO[s],
+        if not s.startswith("other:samsung_") and (f0 - period_start).days >= 60 and len(rs) >= 3:
+            cands.append(dict(id="new_sport", screen="stamp", big="NEW", label=name_of(s),
                               note=f"{f0.month}월 시작, {len(rs)}번", data=dict(sport=s, first=f0.isoformat(), sessions=len(rs))))
             break
 

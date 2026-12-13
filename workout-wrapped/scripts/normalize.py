@@ -5,6 +5,8 @@ Usage:
   normalize.py packed  <packed.txt> --source garmin|strava  -o activities.csv
   normalize.py garmin_csv <Activities.csv>  [more.csv ...]  -o activities.csv
   normalize.py strava_export <activities.csv>               -o activities.csv
+  normalize.py apple <export.zip | export.xml>               -o activities.csv
+  normalize.py samsung <com.samsung.shealth.exercise.*.csv>  -o activities.csv
 Every mode also writes <output>.report.json (see check()).
 
 Common columns:
@@ -162,6 +164,91 @@ def read_strava_export(path):
         return rows
 
 
+# ---------- Apple Health (iPhone 건강 앱 → 모든 건강 데이터 내보내기 → export.zip) ----------
+# Only <Workout> elements are read, streaming, so a multi-GB export.xml does not fill memory.
+APPLE_TYPES = {
+    "Running": "run", "Swimming": "swim", "Hiking": "hike", "Cycling": "ride", "Walking": "walk",
+    "TraditionalStrengthTraining": "strength", "FunctionalStrengthTraining": "strength", "CrossTraining": "strength",
+}
+UNIT_M = {"m": 1, "km": 1000, "mi": 1609.344, "yd": 0.9144, "ft": 0.3048, "cm": 0.01}
+
+
+def read_apple(path):
+    import io, xml.etree.ElementTree as ET, zipfile
+    if zipfile.is_zipfile(path):
+        z = zipfile.ZipFile(path)
+        name = next((n for n in z.namelist() if n.endswith("export.xml") and "cda" not in n.lower()), None)
+        if not name:
+            raise SystemExit(f"NOT_APPLE_EXPORT {path}: no export.xml inside")
+        fh = z.open(name)
+    else:
+        fh = open(path, "rb")
+    rows = []
+    for _, el in ET.iterparse(fh, events=("end",)):
+        if el.tag == "Workout":
+            a = el.attrib
+            kind = a.get("workoutActivityType", "").replace("HKWorkoutActivityType", "")
+            start = dt.datetime.strptime(a["startDate"][:19], "%Y-%m-%d %H:%M:%S")  # already local time ("+0900" after)
+            end = dt.datetime.strptime(a["endDate"][:19], "%Y-%m-%d %H:%M:%S")
+            dur = float(a.get("duration", 0) or 0) * (60 if a.get("durationUnit", "min") == "min" else 1)
+            el_s = int((end - start).total_seconds()) or int(dur)
+            dist = float(a.get("totalDistance", 0) or 0) * UNIT_M.get(a.get("totalDistanceUnit", "km"), 1000)
+            if not dist:  # iOS 16+: distance sits in a child WorkoutStatistics element
+                for st in el.iter("WorkoutStatistics"):
+                    if "Distance" in st.attrib.get("type", ""):
+                        dist = float(st.attrib.get("sum", 0) or 0) * UNIT_M.get(st.attrib.get("unit", "km"), 1000)
+                        break
+            elev = 0.0
+            for md in el.iter("MetadataEntry"):
+                if md.attrib.get("key") == "HKElevationAscended":
+                    v = md.attrib.get("value", "0").split()
+                    elev = float(v[0]) * UNIT_M.get(v[1] if len(v) > 1 else "m", 1)
+            rows.append(dict(start=start, sport_raw=APPLE_TYPES.get(kind, kind) if kind in APPLE_TYPES else kind,
+                             elapsed_s=el_s, moving_s=int(dur) or el_s, distance_m=round(dist), elev_m=round(elev), race=0, source="apple_health"))
+            el.clear()
+        elif el.tag in ("Record", "ActivitySummary", "Correlation"):
+            el.clear()  # the bulk of the file; drop as we go
+    return rows
+
+
+# ---------- Samsung Health (앱 설정 → 개인 데이터 다운로드 → com.samsung.shealth.exercise.*.csv) ----------
+# Line 1 is metadata, line 2 the header; column names carry a long prefix, so they are matched by their ending.
+SAMSUNG_TYPES = {1001: "walk", 1002: "run", 11007: "ride", 13001: "hike", 14001: "swim", 14002: "swim",
+                 10007: "strength", 10004: "strength", 15005: "strength", 0: "other"}
+
+
+def read_samsung(paths):
+    rows = []
+    for p in paths:
+        with open(p, encoding="utf-8-sig") as f:
+            lines = f.read().splitlines()
+        hdr_i = next((i for i, l in enumerate(lines[:3]) if "start_time" in l and "exercise_type" in l), None)
+        if hdr_i is None:
+            raise SystemExit(f"NOT_SAMSUNG_EXERCISE_CSV {p}: use the file named com.samsung.shealth.exercise.*.csv")
+        r = csv.reader(lines[hdr_i:])
+        h = next(r)
+        col = lambda end: next((i for i, n in enumerate(h) if n.endswith(end)), None)
+        ci = dict(start=col("start_time"), end=col("end_time"), type=col("exercise_type"), dur=col("duration"),
+                  dist=col("distance"), off=col("time_offset"), up=col("altitude_gain"))
+        for row in r:
+            if not row or ci["start"] is None or len(row) <= ci["start"] or not row[ci["start"]]:
+                continue
+            g = lambda k: row[ci[k]] if ci[k] is not None and ci[k] < len(row) else ""
+            try:
+                start = dt.datetime.strptime(g("start")[:19], "%Y-%m-%d %H:%M:%S")  # stored in UTC
+            except ValueError:
+                continue
+            m = re.match(r"UTC([+-])(\d{2})(\d{2})", g("off") or "")
+            if m:
+                sign = 1 if m.group(1) == "+" else -1
+                start += sign * dt.timedelta(hours=int(m.group(2)), minutes=int(m.group(3)))
+            code = int(float(g("type") or 0))
+            dur = int(num(g("dur")) / 1000)  # milliseconds
+            rows.append(dict(start=start, sport_raw=SAMSUNG_TYPES.get(code, f"samsung_{code}"), elapsed_s=dur, moving_s=dur,
+                             distance_m=round(num(g("dist"))), elev_m=round(num(g("up"))), race=0, source="samsung_health"))
+    return rows
+
+
 # ---------- checks ----------
 def flag_of(r):
     """Reason to leave a row out of totals, or ''. Kept in the file so the user can see and overrule it."""
@@ -222,10 +309,11 @@ def check(rows, end):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["packed", "garmin_csv", "strava_export"])
+    ap.add_argument("mode", choices=["packed", "garmin_csv", "strava_export", "apple", "samsung"])
     ap.add_argument("inputs", nargs="+")
     ap.add_argument("--source", default="garmin")
     ap.add_argument("--end", help="period end date YYYY-MM-DD (default: today)")
+    ap.add_argument("--rename", action="append", default=[], help='raw sport name the user explained, e.g. "samsung_15006=요가"')
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
 
@@ -233,11 +321,17 @@ def main():
         rows = [r for p in a.inputs for r in read_packed(p, a.source)]
     elif a.mode == "garmin_csv":
         rows = read_garmin_csv(a.inputs)
-    else:
+    elif a.mode == "strava_export":
         rows = read_strava_export(a.inputs[0])
+    elif a.mode == "apple":
+        rows = read_apple(a.inputs[0])
+    else:
+        rows = read_samsung(a.inputs)
 
     end = dt.datetime.strptime(a.end, "%Y-%m-%d") + dt.timedelta(days=1) if a.end else dt.datetime.now()
+    names = dict(x.split("=", 1) for x in a.rename)
     for r in rows:
+        r["sport_raw"] = names.get(r["sport_raw"], r["sport_raw"])
         r["sport"] = sport_of(r["sport_raw"])
     rows = [r for r in dedupe(rows) if end - dt.timedelta(days=DAYS) <= r["start"] < end]
     for r in rows:

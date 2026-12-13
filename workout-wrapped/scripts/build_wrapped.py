@@ -78,7 +78,7 @@ def main():
         r = dict(name=t["name"], metrics=t["metrics"])
         if t["sport"] in photos:
             src = os.path.join(a.photos_dir, photos[t["sport"]])
-            dst = f"user/{t['sport']}{os.path.splitext(src)[1].lower()}"
+            dst = f"user/{t['sport'].replace(':', '_')}{os.path.splitext(src)[1].lower()}"
             shutil.copy(src, os.path.join(a.public, dst))
             r["photo"] = dst
             r["photoPos"] = pos.get(t["sport"], "50% 40%")
