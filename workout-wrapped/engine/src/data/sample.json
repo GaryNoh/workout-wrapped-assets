@@ -1,0 +1,229 @@
+{
+ "year": 2026,
+ "scenes": [
+  {
+   "type": "opener",
+   "dur": 2,
+   "bg": "echo"
+  },
+  {
+   "type": "counter",
+   "dur": 3.7,
+   "bg": "orbit",
+   "from": 0,
+   "to": 205,
+   "format": {
+    "kind": "int",
+    "suffix": "일"
+   },
+   "label": "1년 중 운동한 날",
+   "note": "219번의 세션",
+   "end": 2.3,
+   "quips": [
+    [
+     0,
+     "좋아요"
+    ],
+    [
+     1.2,
+     "꾸준하네요"
+    ],
+    [
+     2.4,
+     "엄청난데요?"
+    ]
+   ]
+  },
+  {
+   "type": "question",
+   "dur": 2,
+   "bg": "flow",
+   "lines": [
+    "2026년, 그래서",
+    "얼마나 성장했을까요?"
+   ],
+   "sub": "함께 알아봐요."
+  },
+  {
+   "type": "counter",
+   "dur": 2.8,
+   "bg": "spectrum",
+   "from": 3449,
+   "to": 2900,
+   "format": {
+    "kind": "mmss"
+   },
+   "label": "러닝 10km 기록",
+   "end": 1.6,
+   "quips": []
+  },
+  {
+   "type": "stamp",
+   "dur": 2,
+   "bg": "spectrum",
+   "bgAt": 2.8,
+   "big": "-9:09",
+   "quip": "더 빨라졌어요",
+   "label": "러닝 10km 기록",
+   "note": "57:29 → 48:20"
+  },
+  {
+   "type": "counter",
+   "dur": 2.8,
+   "bg": "portal",
+   "from": 813,
+   "to": 1550,
+   "format": {
+    "kind": "comma",
+    "suffix": "m"
+   },
+   "label": "수영 1시간 거리",
+   "end": 1.6,
+   "quips": []
+  },
+  {
+   "type": "stamp",
+   "dur": 2,
+   "bg": "portal",
+   "bgAt": 2.8,
+   "big": "+737m",
+   "quip": "더 멀리 갔어요",
+   "label": "수영 1시간 거리",
+   "note": "813m → 1,550m"
+  },
+  {
+   "type": "question",
+   "dur": 2,
+   "bg": "flow",
+   "bgAt": 3,
+   "lines": [
+    "그럼,",
+    "얼마나 움직였을까요?"
+   ],
+   "sub": "함께 알아봐요."
+  },
+  {
+   "type": "counter",
+   "dur": 4,
+   "bg": "scatter",
+   "from": 0,
+   "to": 11932,
+   "format": {
+    "kind": "comma"
+   },
+   "label": "총 운동 시간(분)",
+   "note": "약 199시간, 꼬박 8일",
+   "end": 2.6,
+   "quips": [
+    [
+     0,
+     "이게 다예요?"
+    ],
+    [
+     1.2,
+     "오, 좀 하는데?"
+    ],
+    [
+     2.4,
+     "회사… 다니는 거 맞죠?"
+    ]
+   ]
+  },
+  {
+   "type": "counter",
+   "dur": 4,
+   "bg": "orbit",
+   "bgAt": 4,
+   "from": 0,
+   "to": 638,
+   "format": {
+    "kind": "comma"
+   },
+   "label": "총 움직인 거리(km)",
+   "end": 2.6,
+   "quips": [
+    [
+     0,
+     "서울-부산 거리예요."
+    ],
+    [
+     1.45,
+     "이제부턴 바다예요."
+    ],
+    [
+     2.6,
+     "60km만 더 가면 제주도예요."
+    ]
+   ],
+   "track": {
+    "stops": [
+     [
+      0,
+      "서울"
+     ],
+     [
+      400,
+      "부산"
+     ],
+     [
+      696,
+      "제주"
+     ]
+    ],
+    "value": 638
+   }
+  },
+  {
+   "type": "list",
+   "dur": 6.5,
+   "bg": "echo",
+   "header": "올해 집중한 운동",
+   "footer": "운동 시간 기준",
+   "open": [
+    [
+     0.7,
+     2.55
+    ],
+    [
+     2.55,
+     4.4
+    ],
+    [
+     4.4,
+     9
+    ]
+   ],
+   "rows": [
+    {
+     "name": "수영",
+     "metrics": [
+      "125시간",
+      "150회",
+      "120.2km"
+     ]
+    },
+    {
+     "name": "러닝",
+     "metrics": [
+      "43시간",
+      "49회",
+      "460.3km"
+     ]
+    },
+    {
+     "name": "등산",
+     "metrics": [
+      "15시간",
+      "4회",
+      "37.6km"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "outro",
+   "dur": 2,
+   "bg": "echo"
+  }
+ ]
+}

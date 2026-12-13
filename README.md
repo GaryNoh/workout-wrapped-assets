@@ -1,5 +1,17 @@
 # workout-wrapped-assets
 
+Workout Wrapped 스킬과 배경 영상 저장소. 가민·스트라바 운동 기록으로 스포티파이 Wrapped 스타일의 연말 결산 인스타 릴스(1080×1920)를 만든다.
+
+## Skill
+
+- `workout-wrapped.zip` — Claude에 올리는 스킬 파일 (압축 풀지 말고 그대로 업로드)
+  1. claude.ai/plugins → 추가 → 플러그인 업로드 → `workout-wrapped.zip`
+  2. 새 대화에서 "운동 랩드 만들어줘"
+  - 코드 실행 기능이 켜져 있어야 한다.
+- `workout-wrapped/` — 스킬 원본 (SKILL.md, references, scripts, engine)
+
+## Backgrounds
+
 Background loops used by the **Workout Wrapped** skill (Spotify Wrapped–style workout recap reels).
 
 `bg/` holds six 9:16, 1080×1920, 8-second loops exported from [Wrapped Gradient Studio](https://wrapped-gradient-studio.elicoleman.chatgpt.site/) with the default controls (Grain 40%, Softness 45%, Rotation 0°, Warp 0%, Motion "Radiant reveal" 65%).
