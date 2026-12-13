@@ -118,8 +118,10 @@ def main():
     for r in rows:
         by[r["sport"]].append(r)
     top = sorted(by.items(), key=lambda kv: -sum(r["elapsed_s"] for r in kv[1]))
+    # Top 3 only lists sports done at least 3 times; if none qualifies, the single biggest sport is still shown
+    qualified = [kv for kv in top if len(kv[1]) >= 3] or top[:1]
     top3 = []
-    for s, rs in top[:3]:
+    for s, rs in qualified[:3]:
         h = sum(r["elapsed_s"] for r in rs) / 3600
         d = sum(r["distance_m"] for r in rs) / 1000
         third = f"{d:,.1f}km" if d >= 1 else f"평균 {round(sum(r['elapsed_s'] for r in rs) / len(rs) / 60)}분"
@@ -185,7 +187,11 @@ def main():
                               note=f"{f0.month}월 시작, {len(rs)}번", data=dict(sport=s, first=f0.isoformat(), sessions=len(rs))))
             break
 
+    warnings = []
+    if len(rows) < 5:
+        warnings.append("few_records")  # tell the user before rendering: the video will be short and simple
     out = dict(
+        warnings=warnings,
         period=dict(first=first.date().isoformat(), last=last.date().isoformat(), span_days=span_days,
                     label="1년" if span_days >= 330 else f"{round(span_days / 30.4)}개월"),
         days=len(days), sessions=len(rows),

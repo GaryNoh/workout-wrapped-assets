@@ -146,10 +146,11 @@ const FavList: React.FC<{ s: ListScene }> = ({ s }) => {
   const blockH = 120 + hs.reduce((a, b) => a + b, 0) + 90; // header + rows + footer
   const top0 = (1920 - blockH) / 2;
   let y = top0 + 120;
+  const single = s.rows.length === 1; // one sport: no rank number, no "운동 시간 기준" footer
   return (
     <Frame bg={s.bg} bgAt={s.bgAt}>
       <T y={top0 + 20} size={56} color={ac}>{s.header}</T>
-      <T y={top0 + blockH - 30} size={34} w={500} color={C.closed} delay={6}>{s.footer}</T>
+      {!single && <T y={top0 + blockH - 30} size={34} w={500} color={C.closed} delay={6}>{s.footer}</T>}
       <div style={{ position: "absolute", left: 66, width: 948, top: y, height: 3, background: "#5a5a5a" }} />
       {s.rows.map((r, i) => {
         const o = opens[i];
@@ -164,8 +165,8 @@ const FavList: React.FC<{ s: ListScene }> = ({ s }) => {
         const midY = baseH / 2;
         return (
           <div key={r.name} style={{ position: "absolute", left: 66, width: 948, top, height: h, opacity: appear * (1 - 0.45 * others), overflow: "hidden" }}>
-            <div style={{ position: "absolute", left: 20, top: midY, translate: "0 -50%", fontFamily: KR, fontWeight: 500, fontSize: rankSize, color: col }}>{i + 1}</div>
-            <div style={{ position: "absolute", left: 20 + rankSize * 1.15, top: midY, translate: "0 -50%", fontFamily: KR, fontWeight: 800, fontSize: nameSize, letterSpacing: "-0.02em", color: col }}>{r.name}</div>
+            {!single && <div style={{ position: "absolute", left: 20, top: midY, translate: "0 -50%", fontFamily: KR, fontWeight: 500, fontSize: rankSize, color: col }}>{i + 1}</div>}
+            <div style={{ position: "absolute", left: single ? 20 : 20 + rankSize * 1.15, top: midY, translate: "0 -50%", fontFamily: KR, fontWeight: 800, fontSize: nameSize, letterSpacing: "-0.02em", color: col }}>{r.name}</div>
             <div style={{ position: "absolute", left: 20, right: 20, top: baseH - 20, height: extra, opacity: o, translate: `0 ${(1 - o) * 30}px` }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", height: OPEN_TEXT - 30 }}>
                 {r.metrics.map((x, k) => (
