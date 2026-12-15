@@ -19,6 +19,7 @@ if [ ! -d node_modules/remotion ]; then
   npm install --no-audit --no-fund --loglevel=error
 fi
 
+mkdir -p public/bg
 for b in $BGS; do
   f="public/bg/$b.mp4"
   if [ ! -s "$f" ]; then
