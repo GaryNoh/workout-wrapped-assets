@@ -1,6 +1,8 @@
 # workout-wrapped-assets
 
-Workout Wrapped 스킬과 배경 영상 저장소. 가민·스트라바 운동 기록으로 스포티파이 Wrapped 스타일의 연말 결산 인스타 릴스(1080×1920)를 만든다.
+Workout Wrapped 스킬과 배경 영상 저장소. 가민·스트라바·애플 건강·삼성 헬스 운동 기록으로 스포티파이 Wrapped 스타일의 연말 결산 인스타 릴스(1080×1920)를 만든다.
+
+사용 가이드(노션): https://app.notion.com/p/4373a5f3167280f4b88eed3c9fdfcb4c
 
 ## Skill
 

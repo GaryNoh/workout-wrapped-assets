@@ -1,6 +1,6 @@
 ---
 name: workout-wrapped
-description: 가민·스트라바 운동 기록으로 스포티파이 Wrapped 스타일의 연말 결산 인스타 릴스(1080×1920, 약 35초)를 만든다. "운동 랩드", "운동 연말결산 영상", "workout wrapped"를 만들어 달라고 할 때 쓴다.
+description: 가민·스트라바·애플 건강·삼성 헬스 운동 기록으로 스포티파이 Wrapped 스타일의 연말 결산 인스타 릴스(1080×1920, 30~45초)를 만든다. "운동 랩드", "운동 연말결산 영상", "workout wrapped"를 만들어 달라고 할 때 쓴다.
 ---
 
 # Workout Wrapped
@@ -37,8 +37,8 @@ description: 가민·스트라바 운동 기록으로 스포티파이 Wrapped �
 
 ### 2. 수집과 정리
 `references/collect.md` 를 그대로 따른다.
-- 기본: Claude in Chrome 으로 사용자가 직접 로그인한 탭에서 `scripts/collect_*.js` 실행 (읽기 전용).
-- 예비: CSV / 데이터 내보내기 파일 업로드.
+- 자동 수집(가민·스트라바, 사용자가 고른 경우): Claude in Chrome 으로 사용자가 직접 로그인한 탭에서 `scripts/collect_*.js` 실행 (읽기 전용).
+- 파일 업로드(애플·삼성, 또는 가민·스트라바에서 직접 업로드를 고른 경우): 사용자가 올린 내보내기 파일을 정리한다.
 - 결과: `python3 scripts/normalize.py ... -o activities.csv` → `activities.csv.report.json` 검사 (기간 누락, 이상 기록, 처음 보는 종목). 재시도는 두 번까지, 그다음은 선택지를 준다.
 
 ### 3. 지표 계산
