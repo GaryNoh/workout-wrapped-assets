@@ -183,7 +183,8 @@ def main():
         avg_min = round(sum(r['elapsed_s'] for r in rs) / len(rs) / 60)
         if en:
             third = dist(d) if d >= 1 else f"{avg_min} min avg"
-            mets = [f"{round(h)} hrs", f"{len(rs)}×", third]
+            hrs = f"{round(h * 60)} min" if h < 0.5 else f"{round(h)} hr" if round(h) == 1 else f"{round(h)} hrs"
+            mets = [hrs, f"{len(rs)}×", third]
         else:
             third = f"{d:,.1f}km" if d >= 1 else f"평균 {avg_min}분"
             mets = [f"{round(h)}시간", f"{len(rs)}회", third]
