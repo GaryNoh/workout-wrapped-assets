@@ -20,7 +20,7 @@ Only when the user picked "Collect it for me" and the Claude in Chrome tools are
 6. `python3 scripts/normalize.py packed packed.txt --source garmin|strava -o activities.csv`
 7. Close the tab. The scripts only read; they never change account settings or records.
 
-The collected data is metric whatever the account's units; the `--units` flag of analyze.py decides what the video shows.
+The collected data is metric whatever the account's units; the video always shows miles (`--units mi` in analyze.py).
 
 Time: every source uses elapsed time. Strava's moving time drops swim rests and comes out much lower than Garmin's.
 
@@ -33,7 +33,7 @@ Time: every source uses elapsed time. Strava's moving time drops swim rests and 
 | Apple Health | Health app → profile picture → "Export All Health Data" → `export.zip` | `apple` (zip as is) |
 | Samsung Health | Samsung Health → ⋮ → Settings → "Download personal data" → `com.samsung.shealth.exercise.….csv` in `Download/Samsung Health` | `samsung` |
 
-- Garmin CSV follows the account's unit setting. If the user picked miles, assume the CSV is in miles too and add `--imperial` to normalize.py. Then sanity-check one familiar workout with them ("Your run on Mar 3 shows as 3.1 mi. Right?"). If it's off, run again with the other setting.
+- Garmin CSV follows the account's unit setting. Assume statute units (miles) and add `--imperial` to normalize.py, unless the header or the numbers clearly look metric (a 10K run showing as 10.0). Then sanity-check one familiar workout with them ("Your run on Mar 3 shows as 3.1 mi. Right?"). If it's off, run again without `--imperial`.
 - Apple and Samsung have no web view, so there's no browser collection. The user makes the file on their phone and uploads it from the Claude app or a computer. Menu names can differ a little by app version.
 - An Apple export can't be limited to a period, so it holds years of data. A big zip may fail to upload. If it does, ask whether their workouts also sync to Strava, and if so offer to use Strava.
 - Samsung stores sports as number codes. Unknown codes stay as `samsung_<code>` and show up in the report's `unknown_sports`. If one makes the top list, ask with the date: "What was the 1-hour workout on Mar 3?" Put the answer in with `--rename "samsung_<code>=Yoga"` and clean again.

@@ -7,14 +7,14 @@ description: Turns a year of Garmin, Strava, Apple Health or Samsung Health work
 
 Workout records → metrics → copy → video. The design (fonts, sizes, colors, backgrounds, scene lengths) is fixed in the engine; only the data and the copy change per person. Talk to the user in English, short and friendly.
 
-Every script runs in English mode: `analyze.py` always gets `--lang en --units <km|mi>`.
+Everything is in English and in miles: `analyze.py` always gets `--lang en --units mi` (distances in mi, elevation in ft, cycling speed in mph). Don't ask about units.
 
 ## Flow (in order; one batch of questions per step)
 
-### 1. Ask for the data source and units
+### 1. Ask for the data source
 The first message is exactly one sentence, "Let's make your Workout Wrapped.", followed right away by the question card below. Don't say you're reading a guide, memory or skill files.
 
-Ask both questions in one card (with the multiple-choice tool if there is one), using this wording as is.
+Ask with the multiple-choice tool if there is one, using this wording as is.
 
 "Where do you track your workouts?"
 
@@ -24,13 +24,6 @@ Ask both questions in one card (with the multiple-choice tool if there is one), 
 | Strava | Claude can collect it for you, or you can upload a file. |
 | Apple Health | You'll export your workouts from the Health app on your iPhone. |
 | Samsung Health | You'll export your workouts from the Samsung Health app. |
-
-"Miles or kilometers?"
-
-| Option | Description |
-|---|---|
-| Miles | Distances in mi, elevation in ft |
-| Kilometers | Distances in km, elevation in m |
 
 - Garmin or Strava: before opening Chrome, always ask once more (with the multiple-choice tool if there is one). Ask whatever the Chrome connection state is; the user's choice comes first.
   - Question: "Want Claude to collect your workouts, or would you rather upload a file?"
@@ -53,7 +46,7 @@ Follow `references/collect.md`.
 - Result: `python3 scripts/normalize.py ... -o activities.csv` → check `activities.csv.report.json` (missing period, odd records, unknown sports). Retry at most twice, then give options.
 
 ### 3. Metrics
-`python3 scripts/analyze.py activities.csv -o metrics.json --lang en --units mi` (or `--units km`)
+`python3 scripts/analyze.py activities.csv -o metrics.json --lang en --units mi`
 - Growth compares the best effort in the first quarter of the period with the best in the last quarter, so easy days don't skew it. If nothing improved, the growth part is skipped.
 - Extra story candidates only appear when the data supports them.
 - The top list only includes sports done 3+ times. If none qualifies, it shows the single sport with the most time (with one sport, the rank number and "Ranked by total time" disappear).

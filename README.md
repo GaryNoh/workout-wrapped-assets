@@ -15,10 +15,11 @@ Workout Wrapped 스킬과 배경 영상 저장소. 가민·스트라바·애플 
 ### English
 
 - `workout-wrapped-en.zip` — the English skill (upload the zip as is)
-  1. claude.ai → Customize → Skills → + → Upload a skill → `workout-wrapped-en.zip`
+  1. claude.ai → Plugins → Add → Upload plugin → `workout-wrapped-en.zip`
   2. In a new chat: "Make my workout wrapped"
+  - Guide: https://app.notion.com/p/43a3a5f31672813db11cc289af0160a9
   - Code execution must be on.
-- `workout-wrapped-en/` — source. Same scripts and engine as the Korean skill, run with `--lang en --units mi|km`. Distance is shown as laps around Manhattan.
+- `workout-wrapped-en/` — source. Same scripts and engine as the Korean skill, run with `--lang en --units mi`. Distance is in miles and shown as laps around Manhattan.
 
 ## Backgrounds
 
