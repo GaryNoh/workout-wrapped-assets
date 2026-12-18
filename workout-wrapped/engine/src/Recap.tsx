@@ -214,10 +214,12 @@ const LiquidTitle: React.FC<{ id: string; lines: TL[]; center?: boolean; inEnd: 
   );
 };
 
-const Opener: React.FC<{ year: number; bg: BgName; bgAt?: number }> = ({ year, bg, bgAt }) => (
+const Opener: React.FC<{ year: number; bg: BgName; bgAt?: number; en?: boolean }> = ({ year, bg, bgAt, en }) => (
   <Frame bg={bg} bgAt={bgAt}>
     <LiquidTitle id="liqIn" center inEnd={0.4} outStart={1.6} outEnd={2.0}
-      lines={[{ text: `${year} WRAPPED`, size: 132, y: 760 }, { text: "WORKOUT", size: 270, y: 950 }, { text: "연말 결산", size: 140, kr: true, y: 1160 }]} />
+      lines={en
+        ? [{ text: `${year} WRAPPED`, size: 132, y: 850 }, { text: "WORKOUT", size: 270, y: 1040 }]
+        : [{ text: `${year} WRAPPED`, size: 132, y: 760 }, { text: "WORKOUT", size: 270, y: 950 }, { text: "연말 결산", size: 140, kr: true, y: 1160 }]} />
   </Frame>
 );
 const Outro: React.FC<{ text: string; bg: BgName; bgAt?: number }> = ({ text, bg, bgAt }) => (
@@ -226,9 +228,9 @@ const Outro: React.FC<{ text: string; bg: BgName; bgAt?: number }> = ({ text, bg
   </Frame>
 );
 
-export const SceneView: React.FC<{ s: Scene; year: number }> = ({ s, year }) => {
+export const SceneView: React.FC<{ s: Scene; year: number; en?: boolean }> = ({ s, year, en }) => {
   switch (s.type) {
-    case "opener": return <Opener year={year} bg={s.bg} bgAt={s.bgAt} />;
+    case "opener": return <Opener year={year} bg={s.bg} bgAt={s.bgAt} en={en} />;
     case "outro": return <Outro text={s.text ?? `Goodbye, ${year}`} bg={s.bg} bgAt={s.bgAt} />;
     case "counter": return <Counter s={s} />;
     case "stamp": return <Stamp s={s} />;
@@ -243,10 +245,10 @@ export const totalFrames = (d: WrappedData) => d.scenes.reduce((a, s) => a + fra
 export const Recap: React.FC<{ data: WrappedData }> = ({ data }) => (
   <AbsoluteFill style={{ backgroundColor: C.bg }}>
     <Series>
-      {data.scenes.map((s, i) => <Series.Sequence key={i} durationInFrames={frames(s.dur)}><SceneView s={s} year={data.year} /></Series.Sequence>)}
+      {data.scenes.map((s, i) => <Series.Sequence key={i} durationInFrames={frames(s.dur)}><SceneView s={s} year={data.year} en={data.lang === "en"} /></Series.Sequence>)}
     </Series>
   </AbsoluteFill>
 );
 
 // one scene on its own, for quick stills: --props='{"data":...,"index":3}'
-export const OneScene: React.FC<{ data: WrappedData; index: number }> = ({ data, index }) => <SceneView s={data.scenes[index]} year={data.year} />;
+export const OneScene: React.FC<{ data: WrappedData; index: number }> = ({ data, index }) => <SceneView s={data.scenes[index]} year={data.year} en={data.lang === "en"} />;

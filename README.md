@@ -12,6 +12,14 @@ Workout Wrapped 스킬과 배경 영상 저장소. 가민·스트라바·애플 
   - 코드 실행 기능이 켜져 있어야 한다.
 - `workout-wrapped/` — 스킬 원본 (SKILL.md, references, scripts, engine)
 
+### English
+
+- `workout-wrapped-en.zip` — the English skill (upload the zip as is)
+  1. claude.ai → Customize → Skills → + → Upload a skill → `workout-wrapped-en.zip`
+  2. In a new chat: "Make my workout wrapped"
+  - Code execution must be on.
+- `workout-wrapped-en/` — source. Same scripts and engine as the Korean skill, run with `--lang en --units mi|km`. Distance is shown as laps around Manhattan.
+
 ## Backgrounds
 
 Background loops used by the **Workout Wrapped** skill (Spotify Wrapped–style workout recap reels).

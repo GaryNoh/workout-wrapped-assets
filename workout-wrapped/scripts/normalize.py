@@ -107,7 +107,7 @@ def pick(header, names):
     return None
 
 
-def read_garmin_csv(paths):
+def read_garmin_csv(paths, imperial=False):
     rows, units_note = [], None
     for p in paths:
         with open(p, encoding="utf-8-sig") as f:
@@ -130,11 +130,15 @@ def read_garmin_csv(paths):
                 d = num(row[col["distance"]]) if col["distance"] else 0.0
                 sp = sport_of(raw)
                 # Garmin prints swim distance in metres (or yards) and everything else in km (or miles).
-                dist_m = d if sp == "swim" else d * 1000
+                if imperial:  # account set to statute units: miles, yards for swims, feet for ascent
+                    dist_m = d * 0.9144 if sp == "swim" else d * 1609.344
+                else:
+                    dist_m = d if sp == "swim" else d * 1000
                 el = hms(row[col["elapsed"]]) if col["elapsed"] else hms(row[col["time"]])
                 mv = hms(row[col["moving"]]) if col["moving"] else hms(row[col["time"]]) if col["time"] else el
                 rows.append(dict(start=start, sport_raw=raw, elapsed_s=el or mv, moving_s=mv or el, distance_m=round(dist_m),
-                                 elev_m=round(num(row[col["ascent"]])) if col["ascent"] else 0, race=0, source="garmin_csv"))
+                                 elev_m=round(num(row[col["ascent"]]) * (0.3048 if imperial else 1)) if col["ascent"] else 0,
+                                 race=0, source="garmin_csv"))
     return rows
 
 
@@ -314,13 +318,14 @@ def main():
     ap.add_argument("--source", default="garmin")
     ap.add_argument("--end", help="period end date YYYY-MM-DD (default: today)")
     ap.add_argument("--rename", action="append", default=[], help='raw sport name the user explained, e.g. "samsung_15006=요가"')
+    ap.add_argument("--imperial", action="store_true", help="garmin_csv only: distances in miles/yards, ascent in feet")
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
 
     if a.mode == "packed":
         rows = [r for p in a.inputs for r in read_packed(p, a.source)]
     elif a.mode == "garmin_csv":
-        rows = read_garmin_csv(a.inputs)
+        rows = read_garmin_csv(a.inputs, a.imperial)
     elif a.mode == "strava_export":
         rows = read_strava_export(a.inputs[0])
     elif a.mode == "apple":

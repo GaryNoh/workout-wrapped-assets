@@ -53,4 +53,5 @@ export type Scene = OpenerScene | OutroScene | CounterScene | StampScene | Quest
 export type WrappedData = {
   year: number;
   scenes: Scene[];
+  lang?: "ko" | "en"; // "en": English opener (no Korean line)
 };
